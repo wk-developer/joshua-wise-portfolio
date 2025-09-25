@@ -1,0 +1,248 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  /* Enhanced color scheme with better contrast and visual hierarchy */
+  --background: oklch(0.99 0 0); /* Crisp white background */
+  --foreground: oklch(0.12 0 0); /* Rich black text */
+  --card: oklch(0.97 0 0); /* Subtle off-white cards */
+  --card-foreground: oklch(0.12 0 0); /* Rich black text on cards */
+  --popover: oklch(0.99 0 0); /* Pure white popover */
+  --popover-foreground: oklch(0.12 0 0); /* Rich black text on popover */
+  --primary: oklch(0.08 0 0); /* Deep black primary */
+  --primary-foreground: oklch(0.99 0 0); /* Pure white text on primary */
+  --secondary: oklch(0.88 0 0); /* Refined light gray secondary */
+  --secondary-foreground: oklch(0.12 0 0); /* Rich black text on secondary */
+  --muted: oklch(0.95 0 0); /* Soft gray muted */
+  --muted-foreground: oklch(0.42 0 0); /* Balanced gray text */
+  --accent: oklch(0.22 0 0); /* Sophisticated dark gray accent */
+  --accent-foreground: oklch(0.99 0 0); /* Pure white text on accent */
+
+  /* Refined accent colors for better visual impact */
+  --success: oklch(0.58 0.18 152); /* Vibrant green for success */
+  --success-foreground: oklch(0.99 0 0); /* White text on success */
+  --warning: oklch(0.68 0.18 82); /* Warm orange for warnings */
+  --warning-foreground: oklch(0.12 0 0); /* Black text on warning */
+  --info: oklch(0.58 0.18 248); /* Clear blue for info */
+  --info-foreground: oklch(0.99 0 0); /* White text on info */
+
+  --destructive: oklch(0.62 0.28 18); /* Bold red for errors */
+  --destructive-foreground: oklch(0.99 0 0); /* White text on destructive */
+  --border: oklch(0.88 0 0); /* Refined border color */
+  --input: oklch(0.97 0 0); /* Clean input background */
+  --ring: oklch(0.08 0 0); /* Deep black ring effect */
+
+  /* Enhanced chart colors for better data visualization */
+  --chart-1: oklch(0.08 0 0); /* Deep black */
+  --chart-2: oklch(0.88 0 0); /* Light gray */
+  --chart-3: oklch(0.22 0 0); /* Dark gray */
+  --chart-4: oklch(0.62 0 0); /* Medium gray */
+  --chart-5: oklch(0.78 0 0); /* Light medium gray */
+
+  --radius: 0.75rem;
+  --sidebar: oklch(0.97 0 0);
+  --sidebar-foreground: oklch(0.12 0 0);
+  --sidebar-primary: oklch(0.08 0 0);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-accent: oklch(0.22 0 0);
+  --sidebar-accent-foreground: oklch(0.99 0 0);
+  --sidebar-border: oklch(0.88 0 0);
+  --sidebar-ring: oklch(0.08 0 0);
+}
+
+.dark {
+  /* Enhanced dark mode with better contrast and depth */
+  --background: oklch(0.05 0 0); /* Deeper black background */
+  --foreground: oklch(0.99 0 0); /* Crisp white text */
+  --card: oklch(0.09 0 0); /* Rich dark cards */
+  --card-foreground: oklch(0.99 0 0); /* Crisp white text on cards */
+  --popover: oklch(0.03 0 0); /* Ultra dark popover */
+  --popover-foreground: oklch(0.99 0 0); /* Crisp white text on popover */
+  --primary: oklch(0.99 0 0); /* Pure white primary */
+  --primary-foreground: oklch(0.05 0 0); /* Deep black text on primary */
+  --secondary: oklch(0.18 0 0); /* Refined dark gray secondary */
+  --secondary-foreground: oklch(0.99 0 0); /* Crisp white text on secondary */
+  --muted: oklch(0.12 0 0); /* Deep muted background */
+  --muted-foreground: oklch(0.68 0 0); /* Balanced light gray text */
+  --accent: oklch(0.88 0 0); /* Bright accent for dark mode */
+  --accent-foreground: oklch(0.05 0 0); /* Deep black text on accent */
+
+  /* Enhanced dark mode accent colors */
+  --success: oklch(0.65 0.18 152); /* Brighter green for dark mode */
+  --success-foreground: oklch(0.05 0 0); /* Black text on success */
+  --warning: oklch(0.75 0.18 82); /* Brighter orange for dark mode */
+  --warning-foreground: oklch(0.05 0 0); /* Black text on warning */
+  --info: oklch(0.65 0.18 248); /* Brighter blue for dark mode */
+  --info-foreground: oklch(0.05 0 0); /* Black text on info */
+
+  --destructive: oklch(0.68 0.32 18); /* Vibrant red for dark mode */
+  --destructive-foreground: oklch(0.99 0 0); /* White text on destructive */
+  --border: oklch(0.18 0 0); /* Refined dark border */
+  --input: oklch(0.09 0 0); /* Dark input background */
+  --ring: oklch(0.99 0 0); /* White ring effect */
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  /* Added color tokens for necessary accent colors */
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+/* Added custom animations for gaming effects */
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes glow {
+  0%,
+  100% {
+    box-shadow: 0 0 25px oklch(0.08 0 0 / 0.4);
+  }
+  50% {
+    box-shadow: 0 0 35px oklch(0.08 0 0 / 0.6), 0 0 45px oklch(0.08 0 0 / 0.4);
+  }
+}
+
+@keyframes pulse-neon {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+/* Added slide-in animation */
+@keyframes slide-in-from-top {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+.animate-glow {
+  animation: glow 2s ease-in-out infinite;
+}
+
+.animate-pulse-neon {
+  animation: pulse-neon 2s ease-in-out infinite;
+}
+
+.animate-in {
+  animation-fill-mode: both;
+}
+
+.slide-in-from-top-2 {
+  animation: slide-in-from-top 0.3s ease-out;
+}
+
+/* Enhanced glassmorphism effects */
+.glass {
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  background: oklch(0.98 0 0 / 0.8);
+  border: 1px solid oklch(0.15 0 0 / 0.1);
+}
+
+.glass-card {
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  background: oklch(0.96 0 0 / 0.9);
+  border: 1px solid oklch(0.15 0 0 / 0.15);
+}
+
+/* Added smooth scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Enhanced focus states for accessibility */
+*:focus-visible {
+  outline: 2px solid oklch(0.15 0 0);
+  outline-offset: 2px;
+}
+
+/* Added text glow effect for brand name */
+@keyframes text-glow {
+  0%,
+  100% {
+    text-shadow: 0 0 20px oklch(0.08 0 0 / 0.3);
+  }
+  50% {
+    text-shadow: 0 0 30px oklch(0.08 0 0 / 0.5), 0 0 40px oklch(0.08 0 0 / 0.3);
+  }
+}
+
+.animate-text-glow {
+  animation: text-glow 3s ease-in-out infinite;
+}
