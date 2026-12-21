@@ -144,7 +144,7 @@ export default function AdminPage() {
   const [savingOrder, setSavingOrder] = useState(false)
 
   const getIdToken = useCallback(async (user: User | null) => {
-    const active = user || auth.currentUser
+    const active = user || auth?.currentUser || null
     if (!active) return null
     return active.getIdToken(true)
   }, [])
@@ -201,7 +201,7 @@ export default function AdminPage() {
         if (!res.ok || !data.ok) {
           setAdmin(null)
           setAuthError(data.error || 'Access denied. This account is not an authorized admin.')
-          await signOut(auth)
+          if (auth) await signOut(auth)
           setFirebaseUser(null)
           return false
         }
@@ -220,6 +220,10 @@ export default function AdminPage() {
   )
 
   useEffect(() => {
+    if (!auth) {
+      setAuthLoading(false)
+      return
+    }
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (user) {
         await verifyWithBackend(user)
@@ -233,6 +237,12 @@ export default function AdminPage() {
   }, [verifyWithBackend])
 
   const handleGoogleSignIn = async () => {
+    if (!auth) {
+      setAuthError(
+        'Firebase client Auth is not configured. Set NEXT_PUBLIC_FIREBASE_API_KEY in your Vercel environment variables and redeploy.'
+      )
+      return
+    }
     setSigningIn(true)
     setAuthError(null)
     try {
@@ -254,7 +264,7 @@ export default function AdminPage() {
   }
 
   const handleSignOut = async () => {
-    await signOut(auth)
+    if (auth) await signOut(auth)
     setAdmin(null)
     setFirebaseUser(null)
     setOrders([])

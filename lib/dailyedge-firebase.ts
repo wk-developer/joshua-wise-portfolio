@@ -13,14 +13,20 @@ export const dailyedgeFirebaseConfig = {
 }
 
 let dailyedgeApp: FirebaseApp
-let dailyedgeAuth: Auth
+let dailyedgeAuth: Auth | undefined
 let dailyedgeDb: Firestore
 
 if (typeof window !== "undefined") {
   const existingApp = getApps().find((app) => app.name === "dailyedge")
   dailyedgeApp = existingApp || initializeApp(dailyedgeFirebaseConfig, "dailyedge")
-  dailyedgeAuth = getAuth(dailyedgeApp)
   dailyedgeDb = getFirestore(dailyedgeApp)
+  if (dailyedgeFirebaseConfig.apiKey) {
+    try {
+      dailyedgeAuth = getAuth(dailyedgeApp)
+    } catch (err) {
+      console.warn("[DailyEdge Firebase] Could not initialize Auth:", err)
+    }
+  }
 }
 
 export { dailyedgeApp, dailyedgeAuth, dailyedgeDb }
