@@ -8,10 +8,6 @@ const nextConfig = {
   },
   experimental: {
     serverComponentsExternalPackages: ['firebase-admin', '@google-cloud/firestore', 'google-gax'],
-    outputFileTracingIncludes: {
-      '/': ['./node_modules/lru-cache/dist/esm/**/*'],
-      '/**': ['./node_modules/lru-cache/dist/esm/**/*'],
-    },
   },
   images: {
     formats: ['image/avif', 'image/webp'],
