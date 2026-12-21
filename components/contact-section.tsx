@@ -214,10 +214,19 @@ export function ContactSection() {
         </div>
 
         {/* Footer */}
-        <div className="text-center mt-16 pt-8 border-t border-border">
+        <div className="text-center mt-16 pt-8 border-t border-border space-y-3">
           <p className="text-muted-foreground">
-            © 2025 Joshua Wise (wk-developer). Built with passion for indie game development.
+            © {new Date().getFullYear()} Joshua Wise (wk-developer). Built with passion for indie game development & AI tools.
           </p>
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-muted-foreground">
+            <a href="/privacy/candy-rush" className="hover:text-primary transition-colors">Candy Rush Policy</a>
+            <span>•</span>
+            <a href="/privacy/flowie" className="hover:text-primary transition-colors">Flowie Privacy</a>
+            <span>•</span>
+            <a href="/privacy/dailyedge" className="hover:text-primary transition-colors">DailyEdge AI Privacy</a>
+            <span>•</span>
+            <a href="/deleteuser" className="text-red-400 hover:text-red-300 transition-colors">DailyEdge Account Deletion</a>
+          </div>
         </div>
       </div>
     </section>

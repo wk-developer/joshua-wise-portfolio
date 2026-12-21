@@ -19,7 +19,7 @@ export default function LinkTree() {
     },
     {
       name: "Email",
-      url: "mailto:Joshuawise@gmail.com",
+      url: "mailto:w.kdevs@gmail.com",
       icon: Mail,
       description: "Send me an email"
     },

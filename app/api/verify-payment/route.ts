@@ -1,52 +1,54 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { fetchCharge, getPayment, nextActionFromCharge, savePayment } from '@/lib/flutterwave'
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url)
   const reference = searchParams.get('reference')
+  const transactionId = searchParams.get('transaction_id') || searchParams.get('chargeId') || searchParams.get('charge_id')
 
-  if (!reference) {
-    return NextResponse.json({ error: 'Payment reference is required' }, { status: 400 })
+  const verifyId = transactionId || reference
+
+  if (!verifyId) {
+    return NextResponse.json({ error: 'Payment reference or charge ID is required' }, { status: 400 })
   }
 
   try {
-    // Verify payment with Paystack
-    const paystackSecretKey = process.env.PAYSTACK_SECRET_KEY
+    let chargeData: any = null
+    let targetChargeId: string | null | undefined = transactionId
 
-    if (!paystackSecretKey) {
-      return NextResponse.json({ error: 'Paystack secret key not configured' }, { status: 500 })
+    // Try finding the charge ID from stored payment
+    if (!targetChargeId && reference) {
+      const stored = await getPayment(reference)
+      targetChargeId = stored?.chargeId ?? null
     }
 
-    const response = await fetch(`https://api.paystack.co/transaction/verify/${reference}`, {
-      headers: {
-        'Authorization': `Bearer ${paystackSecretKey}`,
-        'Content-Type': 'application/json',
-      },
+    if (targetChargeId) {
+      chargeData = await fetchCharge(targetChargeId)
+    }
+
+    const nextAction = chargeData ? nextActionFromCharge(chargeData) : null
+    const isSuccess =
+      nextAction?.type === 'succeeded' ||
+      chargeData?.status?.toLowerCase() === 'succeeded' ||
+      chargeData?.status?.toLowerCase() === 'successful'
+
+    if (reference && isSuccess) {
+      try {
+        const stored = await getPayment(reference)
+        if (stored && stored.status !== 'succeeded') {
+          stored.status = 'succeeded'
+          await savePayment(stored)
+        }
+      } catch (e) {
+        // Ignore firestore errors
+      }
+    }
+
+    return NextResponse.json({
+      success: isSuccess,
+      payment: chargeData,
+      status: chargeData?.status || (isSuccess ? 'succeeded' : 'pending'),
     })
-
-    const data = await response.json()
-
-    if (!response.ok) {
-      return NextResponse.json({
-        success: false,
-        error: 'Payment verification failed',
-        details: data
-      }, { status: response.status })
-    }
-
-    // Check if payment was successful
-    if (data.data.status === 'success') {
-      return NextResponse.json({
-        success: true,
-        payment: data.data
-      })
-    } else {
-      return NextResponse.json({
-        success: false,
-        error: 'Payment not successful',
-        status: data.data.status
-      })
-    }
-
   } catch (error) {
     console.error('Payment verification error:', error)
     return NextResponse.json({

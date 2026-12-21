@@ -6,10 +6,10 @@ import { MessageCircle, Youtube, Users, BookOpen } from "lucide-react"
 
 export function CommunitySection() {
   const communityStats = [
-    { icon: Users, label: "Students Taught", value: "10,000+" },
+    { icon: Users, label: "Students Taught", value: "5,000+" },
     { icon: Youtube, label: "YouTube Subscribers", value: "100+" },
-    { icon: MessageCircle, label: "WhatsApp Members", value: "1,200+" },
-    { icon: BookOpen, label: "Courses Created", value: "15+" },
+    { icon: MessageCircle, label: "WhatsApp Members", value: "26" },
+    { icon: BookOpen, label: "Courses Created", value: "4+" },
   ]
 
   return (

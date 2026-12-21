@@ -19,9 +19,18 @@ yarn-error.log*
 # env files
 .env*
 
+# firebase admin service account keys
+*firebase-adminsdk*.json
+service-account*.json
+
+# separate standalone sub-site
+/dailyedge_website
+/public/deleteuser.html
+
 # vercel
 .vercel
 
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+.vercel

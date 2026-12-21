@@ -3,14 +3,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react'
 import { doc, setDoc, getDoc } from 'firebase/firestore'
 import { db } from '@/lib/firebase'
-
-interface MerchandiseItem {
-  id: number
-  name: string
-  price: string
-  image: string
-  description: string
-}
+import type { MerchandiseItem } from '@/lib/merchandise'
 
 interface CartItem extends MerchandiseItem {
   quantity: number
@@ -22,7 +15,7 @@ interface CartContextType {
   currency: 'USD' | 'NGN'
   exchangeRate: number
   addToCart: (item: MerchandiseItem) => void
-  removeFromCart: (id: number) => void
+  removeFromCart: (id: number | string) => void
   clearCart: () => void
   setCurrency: (currency: 'USD' | 'NGN') => void
   getTotal: () => number
@@ -39,20 +32,59 @@ export const useCart = () => {
   return context
 }
 
+const LOCAL_CART_KEY = 'wiseking_cart_items'
+
+function sanitizeCartItems(items: CartItem[]): CartItem[] {
+  return items.map((item) => {
+    const clean: CartItem = {
+      id: item.id,
+      name: item.name,
+      price: item.price,
+      image: item.image,
+      description: item.description,
+      quantity: item.quantity,
+    }
+    if (item.source !== undefined) clean.source = item.source
+    if (item.shopId !== undefined) clean.shopId = item.shopId
+    if (item.productId !== undefined) clean.productId = item.productId
+    if (item.variantId !== undefined) clean.variantId = item.variantId
+    return clean
+  })
+}
+
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [cart, setCart] = useState<CartItem[]>([])
   const [loading, setLoading] = useState(true)
   const [currency, setCurrency] = useState<'USD' | 'NGN'>('USD')
   const exchangeRate = 1600 // USD to NGN exchange rate (you can update this)
 
-  // Load cart from Firebase on mount
+  // Load cart from localStorage immediately, then sync with Firebase on mount
   useEffect(() => {
     const loadCart = async () => {
+      let localItems: CartItem[] = []
+      try {
+        const raw = typeof window !== 'undefined' ? window.localStorage.getItem(LOCAL_CART_KEY) : null
+        if (raw) {
+          const parsed = JSON.parse(raw)
+          if (Array.isArray(parsed)) {
+            localItems = parsed
+            setCart(localItems)
+          }
+        }
+      } catch (e) {
+        console.error('Error reading local cart:', e)
+      }
+
       try {
         const cartDoc = await getDoc(doc(db, 'carts', 'guest-cart'))
         if (cartDoc.exists()) {
           const cartData = cartDoc.data().items as CartItem[]
-          setCart(cartData || [])
+          if (Array.isArray(cartData) && (cartData.length > 0 || localItems.length === 0)) {
+            setCart(cartData)
+            if (typeof window !== 'undefined') {
+              window.localStorage.setItem(LOCAL_CART_KEY, JSON.stringify(cartData))
+            }
+          }
         }
       } catch (error) {
         console.error('Error loading cart from Firebase:', error)
@@ -63,13 +95,22 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     loadCart()
   }, [])
 
-  // Save cart to Firebase whenever cart changes
+  // Save cart to localStorage and Firebase whenever cart changes
   useEffect(() => {
     if (!loading) {
+      const cleanCart = sanitizeCartItems(cart)
+      try {
+        if (typeof window !== 'undefined') {
+          window.localStorage.setItem(LOCAL_CART_KEY, JSON.stringify(cleanCart))
+        }
+      } catch (e) {
+        console.error('Error saving local cart:', e)
+      }
+
       const saveCart = async () => {
         try {
           await setDoc(doc(db, 'carts', 'guest-cart'), {
-            items: cart,
+            items: cleanCart,
             updatedAt: new Date()
           })
         } catch (error) {
@@ -80,32 +121,47 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [cart, loading])
 
+  const persistLocalCart = (items: CartItem[]) => {
+    try {
+      if (typeof window !== 'undefined') {
+        window.localStorage.setItem(LOCAL_CART_KEY, JSON.stringify(sanitizeCartItems(items)))
+      }
+    } catch (e) {
+      console.error('Error saving local cart:', e)
+    }
+  }
+
   const addToCart = (item: MerchandiseItem) => {
     setCart(prevCart => {
       const existingItem = prevCart.find(cartItem => cartItem.id === item.id)
-      if (existingItem) {
-        return prevCart.map(cartItem =>
-          cartItem.id === item.id
-            ? { ...cartItem, quantity: cartItem.quantity + 1 }
-            : cartItem
-        )
-      } else {
-        return [...prevCart, { ...item, quantity: 1 }]
-      }
+      const nextCart = existingItem
+        ? prevCart.map(cartItem =>
+            cartItem.id === item.id
+              ? { ...cartItem, quantity: cartItem.quantity + 1 }
+              : cartItem
+          )
+        : [...prevCart, { ...item, quantity: 1 }]
+      persistLocalCart(nextCart)
+      return nextCart
     })
   }
 
-  const removeFromCart = (id: number) => {
-    setCart(prevCart => prevCart.filter(item => item.id !== id))
+  const removeFromCart = (id: number | string) => {
+    setCart(prevCart => {
+      const nextCart = prevCart.filter(item => item.id !== id)
+      persistLocalCart(nextCart)
+      return nextCart
+    })
   }
 
   const clearCart = () => {
+    persistLocalCart([])
     setCart([])
   }
 
   const getTotal = () => {
     return cart.reduce((total, item) => {
-      const price = parseFloat(item.price.replace('$', ''))
+      const price = parseFloat(item.price.replace('$', '')) || 0
       return total + price * item.quantity
     }, 0)
   }

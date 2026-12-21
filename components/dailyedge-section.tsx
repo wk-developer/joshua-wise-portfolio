@@ -14,12 +14,27 @@ export function DailyEdgeSection() {
             AI-Powered Innovation
           </Badge>
           <h2 className="text-4xl md:text-6xl font-bold mb-6 text-balance">
-            <span className="text-primary animate-glow">DailyEdge</span> AI
+            <span className="text-primary animate-text-glow">DailyEdge</span> AI
           </h2>
-          <p className="text-xl text-muted-foreground max-w-3xl mx-auto text-pretty">
+          <p className="text-xl text-muted-foreground max-w-3xl mx-auto text-pretty mb-8">
             Revolutionary AI-powered coaching platform designed for Gen Z and millennials, using cutting-edge
             SpeechSynthesis technology to deliver personalized wellness experiences.
           </p>
+          <div className="flex justify-center">
+            <Button size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold shadow-lg hover:shadow-primary/25 transition-all text-base px-8" asChild>
+              <a
+                href="https://play.google.com/store/apps/details?id=com.wiseking.dailyedge&pcampaignid=web_share"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2"
+              >
+                <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                  <path d="M3.609 1.814L13.792 12 3.61 22.186a2.215 2.215 0 0 1-.61-.318c-.37-.294-.6-.745-.6-1.246V3.378c0-.501.23-.952.6-1.246.183-.146.39-.253.609-.318zm11.235 11.234l2.585-2.585-11.45-6.611 8.865 9.196zm2.585-2.585l2.678 1.546c.866.5.866 1.314 0 1.814l-2.678 1.546-2.227-2.227 2.227-2.679zm-3.637 3.637l-8.865 9.196 11.45-6.611-2.585-2.585z"/>
+                </svg>
+                Get on Playstore
+              </a>
+            </Button>
+          </div>
         </div>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
@@ -115,21 +130,23 @@ export function DailyEdgeSection() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <DollarSign className="w-6 h-6 text-accent" />
-                $120K Funding
+                $0 Funding
               </CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-muted-foreground">
-                Successfully secured $120,000 in funding to accelerate development and scale our AI-powered coaching
+                Currently in the process of securing funding to accelerate development and scale our AI-powered coaching
                 platform to reach more users.
               </p>
             </CardContent>
           </Card>
         </div>
 
-        <div className="text-center">
-          <Button size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground">
-            Learn More About DailyEdge AI
+        <div className="flex flex-wrap items-center justify-center gap-4">
+          <Button size="lg" variant="outline" asChild>
+            <a href="/privacy/dailyedge">
+              DailyEdge AI Privacy & Terms
+            </a>
           </Button>
         </div>
       </div>

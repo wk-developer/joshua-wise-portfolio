@@ -22,11 +22,13 @@ export function Navigation() {
   }, [])
 
   const navItems = [
-    { href: "#projects", label: "Projects" },
-    { href: "#about", label: "About" },
-    { href: "#features", label: "Skills" },
-    { href: "#community", label: "Community" },
-    { href: "#contact", label: "Contact" },
+    { href: "/#hire", label: "Hire Me" },
+    { href: "/#services", label: "Services" },
+    { href: "/#projects", label: "Projects" },
+    { href: "/#about", label: "About" },
+    { href: "/#features", label: "Skills" },
+    { href: "/#community", label: "Community" },
+    { href: "/#contact", label: "Contact" },
   ]
 
   return (
@@ -37,7 +39,7 @@ export function Navigation() {
     >
       <div className="container mx-auto px-4 py-4">
         <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-2">
+          <a href="/" className="flex items-center space-x-2 hover:opacity-90 transition-opacity">
             <Image
               src={logo}
               alt="Wiseking Logo"
@@ -46,7 +48,7 @@ export function Navigation() {
               className="bg-primary rounded-lg"
             />
             <span className="text-xl font-bold text-primary">{"Wiseking"}</span>
-          </div>
+          </a>
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center space-x-8">
@@ -84,7 +86,7 @@ export function Navigation() {
               </a>
             </Button>
             <Button variant="ghost" size="icon" className="hover:bg-primary/10" asChild>
-              <a href="mailto:w.kjoshuawise@gmail.com">
+              <a href="mailto:w.kdevs@gmail.com">
                 <Mail className="w-4 h-4" />
               </a>
             </Button>

@@ -3,9 +3,15 @@
 import { Button } from "@/components/ui/button"
 import { ArrowDown, Sparkles, Code, Gamepad2 } from "lucide-react"
 import { useEffect, useState } from "react"
+import { DEFAULT_SITE_CONTENT, type HeroContent } from "@/lib/site-content"
 
-export function HeroSection() {
+interface HeroSectionProps {
+  initialHero?: HeroContent
+}
+
+export function HeroSection({ initialHero }: HeroSectionProps) {
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 })
+  const hero = initialHero || DEFAULT_SITE_CONTENT.hero
 
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
@@ -66,21 +72,25 @@ export function HeroSection() {
           </h1>
 
           <div className="text-lg sm:text-xl md:text-2xl lg:text-3xl text-muted-foreground mb-8 font-medium">
-            <span className="inline-block animate-pulse">Visionary Entrepreneur</span>
-            <span className="mx-2 text-primary">•</span>
-            <span className="inline-block animate-pulse" style={{ animationDelay: "0.5s" }}>
-              Game Developer
-            </span>
-            <span className="mx-2 text-primary">•</span>
-            <span className="inline-block animate-pulse" style={{ animationDelay: "1s" }}>
-              AI Engineer
-            </span>
+            {hero.roles.map((role, idx) => (
+              <span key={`${role}-${idx}`}>
+                {idx > 0 && <span className="mx-2 text-primary">•</span>}
+                <span
+                  className="inline-block animate-pulse"
+                  style={{ animationDelay: `${idx * 0.5}s` }}
+                >
+                  {role}
+                </span>
+              </span>
+            ))}
           </div>
 
           <p className="text-base sm:text-lg md:text-xl text-muted-foreground mb-8 md:mb-12 max-w-3xl mx-auto text-pretty leading-relaxed">
-            Founder of <span className="text-primary font-semibold">DailyEdge AI</span>, architecting the future of
-            digital experiences through innovative game development, cutting-edge AI solutions, and transformative
-            coaching platforms that empower the next generation.
+            {hero.founderPrefix}{" "}
+            <span className="text-primary font-semibold">{hero.founderHighlight}</span>, {hero.bioText}{" "}
+            {hero.availabilityText && (
+              <span className="text-primary font-medium">{hero.availabilityText}</span>
+            )}
           </p>
 
           <div className="flex flex-col sm:flex-row gap-6 justify-center mb-8 md:mb-16">
@@ -102,24 +112,18 @@ export function HeroSection() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-2xl mx-auto mb-8 md:mb-16">
-            <div className="text-center">
-              <div className="text-3xl font-bold text-primary mb-2">290+</div>
-              <div className="text-sm text-muted-foreground">Beta Users</div>
-            </div>
-            <div className="text-center">
-              <div className="text-3xl font-bold text-primary mb-2">$1K/m</div>
-              <div className="text-sm text-muted-foreground"> Income Stream   </div>
-            </div>
-            <div className="text-center">
-              <div className="text-3xl font-bold text-primary mb-2">90%</div>
-              <div className="text-sm text-muted-foreground">User Engagement</div>
-            </div>
+            {hero.stats.map((stat, idx) => (
+              <div key={`${stat.label}-${idx}`} className="text-center">
+                <div className="text-3xl font-bold text-primary mb-2">{stat.value}</div>
+                <div className="text-sm text-muted-foreground">{stat.label}</div>
+              </div>
+            ))}
           </div>
         </div>
 
         <div className="absolute bottom-1 left-1/2 transform -translate-x-1/2">
           <div className="flex flex-col items-center animate-bounce">
-            <span className="text-xs text-muted-foreground mb-2">Scroll to explore</span>
+            <span className="text-xs text-muted-foreground mb-2">explore more</span>
             <ArrowDown className="w-5 h-5 text-muted-foreground" />
           </div>
         </div>
