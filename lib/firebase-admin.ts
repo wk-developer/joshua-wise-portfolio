@@ -24,29 +24,53 @@ export function isAllowedAdminEmail(email: string | undefined | null): boolean {
   return getAllowedAdminEmails().includes(email.trim().toLowerCase())
 }
 
+function normalizeServiceAccount(raw: any): ServiceAccount {
+  if (raw && typeof raw.private_key === 'string') {
+    raw.private_key = raw.private_key.replace(/\\n/g, '\n')
+  }
+  return raw as ServiceAccount
+}
+
 function loadServiceAccount(): ServiceAccount {
   // 1. Prefer env variable (recommended for Vercel/production deployments)
-  const rawEnv = (process.env.FIREBASE_SERVICE_ACCOUNT_JSON || '').trim()
+  let rawEnv = (process.env.FIREBASE_SERVICE_ACCOUNT_JSON || '').trim()
   if (rawEnv) {
+    // Strip wrapping single or double quotes if pasted with quotes
+    if (
+      (rawEnv.startsWith("'") && rawEnv.endsWith("'")) ||
+      (rawEnv.startsWith('"') && rawEnv.endsWith('"') && !rawEnv.startsWith('{"'))
+    ) {
+      rawEnv = rawEnv.slice(1, -1).trim()
+    }
     try {
       const jsonStr = rawEnv.startsWith('{')
         ? rawEnv
         : Buffer.from(rawEnv, 'base64').toString('utf8')
-      return JSON.parse(jsonStr) as ServiceAccount
+      return normalizeServiceAccount(JSON.parse(jsonStr))
     } catch (e) {
       console.error('[Firebase Admin] Failed to parse FIREBASE_SERVICE_ACCOUNT_JSON:', e)
+      throw new Error('FIREBASE_SERVICE_ACCOUNT_JSON is set but could not be parsed as valid JSON.')
     }
   }
 
-  // 2. Fallback to local service account file in project root
+  // 2. Optional individual env vars fallback
+  if (process.env.FIREBASE_CLIENT_EMAIL && process.env.FIREBASE_PRIVATE_KEY) {
+    return normalizeServiceAccount({
+      project_id: process.env.FIREBASE_PROJECT_ID || 'wisekingbrand',
+      client_email: process.env.FIREBASE_CLIENT_EMAIL,
+      private_key: process.env.FIREBASE_PRIVATE_KEY,
+    })
+  }
+
+  // 3. Fallback to local service account file in project root
   const localPath = path.join(process.cwd(), LOCAL_SERVICE_ACCOUNT_FILE)
   if (fs.existsSync(localPath)) {
     const fileContent = fs.readFileSync(localPath, 'utf8')
-    return JSON.parse(fileContent) as ServiceAccount
+    return normalizeServiceAccount(JSON.parse(fileContent))
   }
 
   throw new Error(
-    'Firebase Admin credentials not found. Set FIREBASE_SERVICE_ACCOUNT_JSON or place the service account JSON in the project root.'
+    'Firebase Admin credentials not found. Set FIREBASE_SERVICE_ACCOUNT_JSON in Vercel/env or place the service account JSON in the project root.'
   )
 }
 
@@ -148,10 +172,26 @@ export async function verifyAdminRequest(
     }
   } catch (error: any) {
     console.error('[Firebase Admin] Token verification error:', error)
+    const msg = String(error?.message || '')
+    const code = String(error?.code || '')
+
+    if (
+      msg.includes('Firebase Admin credentials') ||
+      msg.includes('FIREBASE_SERVICE_ACCOUNT_JSON') ||
+      msg.includes('private_key') ||
+      msg.includes('Service account')
+    ) {
+      return {
+        ok: false,
+        status: 500,
+        error: `Server config error: ${msg}`,
+      }
+    }
+
     return {
       ok: false,
       status: 401,
-      error: 'Invalid or expired session. Please sign in with Google again.',
+      error: `Invalid or expired session (${code || msg || 'verifyIdToken failed'}). Please sign in with Google again.`,
     }
   }
 }
