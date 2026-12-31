@@ -38,6 +38,8 @@ import {
   Loader2,
   ArrowUp,
   ArrowDown,
+  ArrowUpToLine,
+  GripVertical,
   Gamepad2,
   Upload,
 } from 'lucide-react'
@@ -53,11 +55,14 @@ export function AdminCmsPanel({ mode, getToken }: AdminCmsPanelProps) {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
 
-  // Project modal state
+  // Project modal & drag-reorder state
   const [editingProjectIndex, setEditingProjectIndex] = useState<number | null>(null)
   const [projectDraft, setProjectDraft] = useState<ProjectItem | null>(null)
   const [tagsText, setTagsText] = useState('')
   const [uploadingImage, setUploadingImage] = useState(false)
+  const [draggedIndex, setDraggedIndex] = useState<number | null>(null)
+  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null)
+  const [orderDirty, setOrderDirty] = useState(false)
 
   const handleProjectImageUpload = async (file: File | null) => {
     if (!file || !projectDraft) return
@@ -232,6 +237,36 @@ export function AdminCmsPanel({ mode, getToken }: AdminCmsPanelProps) {
       const [moved] = next.splice(index, 1)
       next.splice(target, 0, moved)
       setContent({ ...content, projects: next })
+      setOrderDirty(true)
+    }
+
+    const moveProjectToTop = (index: number) => {
+      if (index <= 0 || index >= content.projects.length) return
+      const next = [...content.projects]
+      const [moved] = next.splice(index, 1)
+      next.unshift(moved)
+      setContent({ ...content, projects: next })
+      setOrderDirty(true)
+    }
+
+    const handleDropProject = (dropIndex: number) => {
+      if (draggedIndex === null || draggedIndex === dropIndex) {
+        setDraggedIndex(null)
+        setDragOverIndex(null)
+        return
+      }
+      const next = [...content.projects]
+      const [moved] = next.splice(draggedIndex, 1)
+      next.splice(dropIndex, 0, moved)
+      setContent({ ...content, projects: next })
+      setOrderDirty(true)
+      setDraggedIndex(null)
+      setDragOverIndex(null)
+    }
+
+    const saveProjectOrder = async () => {
+      await saveContent(content, 'Project order saved live.')
+      setOrderDirty(false)
     }
 
     const deleteProject = async (index: number) => {
@@ -249,21 +284,21 @@ export function AdminCmsPanel({ mode, getToken }: AdminCmsPanelProps) {
               <div>
                 <CardTitle className="text-xl">Featured Projects ({content.projects.length})</CardTitle>
                 <CardDescription>
-                  Add, edit, delete, or reorder the projects shown on your homepage.
+                  Drag cards to arrange them, click Top to pin a project first, then click Save Order.
                 </CardDescription>
               </div>
               <div className="flex items-center gap-2">
                 <Button
-                  variant="outline"
+                  variant={orderDirty ? 'default' : 'outline'}
                   size="sm"
                   disabled={saving}
-                  onClick={() => saveContent(content, 'Project order saved live.')}
+                  onClick={saveProjectOrder}
                   className="gap-1.5"
                 >
                   {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
-                  Save Order
+                  {orderDirty ? 'Save Order *' : 'Save Order'}
                 </Button>
-                <Button size="sm" onClick={openNewProject} className="gap-1.5">
+                <Button size="sm" variant={orderDirty ? 'outline' : 'default'} onClick={openNewProject} className="gap-1.5">
                   <Plus className="w-4 h-4" />
                   Add Project
                 </Button>
@@ -275,13 +310,42 @@ export function AdminCmsPanel({ mode, getToken }: AdminCmsPanelProps) {
             {content.projects.map((project, index) => (
               <div
                 key={project.id || `${project.title}-${index}`}
-                className="p-4 rounded-xl border border-border bg-background flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                draggable
+                onDragStart={() => setDraggedIndex(index)}
+                onDragOver={(e) => {
+                  e.preventDefault()
+                  if (dragOverIndex !== index) setDragOverIndex(index)
+                }}
+                onDragLeave={() => {
+                  if (dragOverIndex === index) setDragOverIndex(null)
+                }}
+                onDrop={(e) => {
+                  e.preventDefault()
+                  handleDropProject(index)
+                }}
+                onDragEnd={() => {
+                  setDraggedIndex(null)
+                  setDragOverIndex(null)
+                }}
+                className={`p-4 rounded-xl border bg-background flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all cursor-grab active:cursor-grabbing ${
+                  draggedIndex === index
+                    ? 'opacity-50 border-primary/50'
+                    : dragOverIndex === index
+                    ? 'border-primary ring-2 ring-primary/30 bg-primary/5'
+                    : 'border-border'
+                }`}
               >
                 <div className="flex items-start gap-3 min-w-0">
+                  <div
+                    className="mt-2 text-muted-foreground hover:text-foreground shrink-0"
+                    title="Drag to reorder"
+                  >
+                    <GripVertical className="w-4 h-4" />
+                  </div>
                   <img
                     src={project.image || '/placeholder.svg'}
                     alt={project.title}
-                    className="w-16 h-12 rounded-md object-cover border border-border shrink-0"
+                    className="w-16 h-12 rounded-md object-cover border border-border shrink-0 pointer-events-none"
                   />
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
@@ -313,7 +377,19 @@ export function AdminCmsPanel({ mode, getToken }: AdminCmsPanelProps) {
                     size="icon"
                     className="h-8 w-8"
                     disabled={index === 0}
+                    onClick={() => moveProjectToTop(index)}
+                    title="Move to top"
+                    aria-label="Move to top"
+                  >
+                    <ArrowUpToLine className="w-3.5 h-3.5" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8"
+                    disabled={index === 0}
                     onClick={() => moveProject(index, -1)}
+                    title="Move up"
                     aria-label="Move up"
                   >
                     <ArrowUp className="w-3.5 h-3.5" />
