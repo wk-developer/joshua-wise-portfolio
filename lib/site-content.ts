@@ -214,6 +214,16 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
       liveUrl: 'https://www.shalommedicalresources.com/',
       githubUrl: 'https://github.com/wk-developer',
     },
+    {
+      id: 'kebino-studio',
+      title: 'Kebino Studio',
+      description:
+        'A creative brand and design studio website crafting strategic visuals and digital systems for ambitious brands that want to stand out and grow with purpose.',
+      image: '/kebino-studio.jpg',
+      tags: ['Web App', 'Agency', 'Branding', 'UI/UX'],
+      liveUrl: '#contact',
+      githubUrl: 'https://github.com/wk-developer',
+    },
   ],
   services: [
     {
